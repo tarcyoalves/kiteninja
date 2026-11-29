@@ -9,6 +9,11 @@
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+// Cada teste aqui calcula vários hashes bcrypt em sequência (~2,5 s sozinho).
+// Com a CPU disputada (suíte inteira em paralelo no Windows) passava dos 5 s
+// padrão e falhava sem defeito nenhum. Só tempo; nenhuma regra muda.
+vi.setConfig({ testTimeout: 20_000 });
+
 // Banco, cookies de sessão, pessoas e requisições vêm de test/rotasComPglite.ts
 // (antes este arquivo carregava a própria cópia do PGlite).
 vi.mock('@/lib/db', async () => (await import('@/test/rotasComPglite')).dbMock);
