@@ -1,7 +1,7 @@
 import { sql } from '@/lib/db';
 import { handle, readOptionalJson } from '@/lib/api';
 import { requireUser, HttpError } from '@/lib/auth';
-import { oneOf, str } from '@/lib/validation';
+import { oneOf, str, uuid } from '@/lib/validation';
 import { canResolveSos } from '@/lib/authz';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +11,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const user = await requireUser();
     const body = await readOptionalJson(request);
     const { id } = await context.params;
-    const sosId = id;
+    // Id que não é UUID responde 400 (pedido inválido) em vez de estourar no
+    // Postgres como 500 — mesma checagem de sos/[id]/respond (ANT-012).
+    const sosId = uuid({ id }, 'id');
 
     const status = oneOf(body, 'status', ['resolvido', 'cancelado', 'falso_alarme'] as const);
     const resolutionNote = str(body, 'resolutionNote', { optional: true, max: 1000 });

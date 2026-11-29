@@ -618,3 +618,26 @@ Testes: `lib/revisaoLogicaFluxo.test.ts` (11, pelas rotas reais).
   provada pelas rotas, não por duas pessoas tocando "Iniciar" de verdade.
 - Aba Mapa e criação de alerta/comentário no preview (cobertos só por tipo e
   leitura de código).
+
+## 2026-11-29 — Conferência do Antigravity; ANT-012 corrigido; testes de senha sem timeout
+**Quem:** Claude (agente) · **Branch:** `claude/esta-ai-0jn09l` (sobre `82cd348`)
+
+- O Antigravity sincronizou a cópia local do dono com `82cd348` e validou tudo
+  (tsc, eslint 0/39, vitest 1392, verify-sql 319, verify-sos 59, build). A
+  análise dele foi conferida no código: correta, com ajustes de leitura.
+- **ANT-012 corrigido:** `PATCH /api/sos/[id]` com id que não é UUID dava 500
+  (o Postgres recusava); agora 400, como `sos/[id]/respond`. Teste novo em
+  `lib/sosFluxo.test.ts`; contraprova: sem a correção, o teste recebe 500.
+- **Testes de senha no Windows:** `lib/redefinirSenhaFluxo.test.ts` e
+  `lib/senhaProvisoriaFluxo.test.ts` calculam vários bcrypt em sequência e
+  passavam dos 5 s com a CPU disputada. Tempo limite desses dois arquivos
+  subiu para 20 s; nenhuma regra mudou.
+- Decidido NÃO fazer agora: índice novo em `chat_messages` (ANT-014 — ganho
+  pequeno e mexeria no banco de produção no deploy); retomada automática do
+  GPS no mapa (ANT-013 — é escolha de produto, bateria/privacidade); cache
+  offline do `sw.js` (ANT-004 — risco de prender versão antiga); telas novas
+  do admin que estão no backup de agosto do Antigravity (funcionalidade nova,
+  não correção).
+- Verificado: tsc; eslint 0 erros/39 avisos; vitest 1393/1393; verify-sql
+  319/0; verify-sos 59/0; next build ok.
+- Banco: sem mudança de schema. Planos gratuitos: sem impacto.

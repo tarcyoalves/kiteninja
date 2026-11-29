@@ -468,6 +468,12 @@ describe('SOS — encerrar: quem pode fechar o SOS de alguém', () => {
     expect((await encerrar(vitima, '00000000-0000-4000-8000-000000000000', { status: 'resolvido' })).status).toBe(404);
   });
 
+  it('id que nem é UUID é 400, não 500 (ANT-012)', async () => {
+    const r = await encerrar(vitima, 'nao-e-um-uuid', { status: 'resolvido' });
+    expect(r.status).toBe(400);
+    expect((await linha(id)).status).toBe('em_atendimento');
+  });
+
   /*
    * DEFEITO CORRIGIDO em 06/10 (achado da T13): PATCH /api/sos/[id] não olhava
    * o status atual. Um SOS 'resolvido' por moderador, reencerrado pelo autor
